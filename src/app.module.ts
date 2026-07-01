@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { Module, MiddlewareConsumer, NestModule } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { User } from './persistence/entities/user.entity';
@@ -7,6 +7,9 @@ import { RawEvent } from './persistence/entities/raw-event.entity';
 import { IdempotencyKey } from './persistence/entities/idempotency-key.entity';
 import { IdentityModule } from './identity/identity.module';
 import { PspModule } from './psp-callback-stub/psp.module';
+import { GspModule } from './gsp-callback-stub/gsp.module';
+import { CommonModule } from './common/common.module';
+import { CorrelationIdMiddleware } from './common/middleware/correlation-id.middleware';
 
 @Module({
   imports: [
@@ -24,8 +27,14 @@ import { PspModule } from './psp-callback-stub/psp.module';
         synchronize: config.get('NODE_ENV') !== 'production',
       }),
     }),
+    CommonModule,
     IdentityModule,
     PspModule,
+    GspModule,
   ],
 })
-export class AppModule {}
+export class AppModule implements NestModule {
+  configure(consumer: MiddlewareConsumer) {
+    consumer.apply(CorrelationIdMiddleware).forRoutes('*');
+  }
+}
