@@ -5,6 +5,7 @@ import { User } from './persistence/entities/user.entity';
 import { Session } from './persistence/entities/session.entity';
 import { RawEvent } from './persistence/entities/raw-event.entity';
 import { IdempotencyKey } from './persistence/entities/idempotency-key.entity';
+import { IdentityModule } from './identity/identity.module';
 
 @Module({
   imports: [
@@ -22,6 +23,7 @@ import { IdempotencyKey } from './persistence/entities/idempotency-key.entity';
         synchronize: config.get('NODE_ENV') !== 'production',
       }),
     }),
+    IdentityModule,
   ],
 })
 export class AppModule {}

@@ -29,6 +29,10 @@ export class IdentityRepository {
     return this.sessions.save(this.sessions.create(data));
   }
 
+  findSession(userId: string, brandId: string, tokenHash: string) {
+    return this.sessions.findOne({ where: { userId, brandId, tokenHash } });
+  }
+
   deleteSession(userId: string, brandId: string, tokenHash: string) {
     return this.sessions.delete({ userId, brandId, tokenHash });
   }
