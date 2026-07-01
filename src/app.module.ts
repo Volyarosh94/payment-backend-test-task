@@ -6,6 +6,7 @@ import { Session } from './persistence/entities/session.entity';
 import { RawEvent } from './persistence/entities/raw-event.entity';
 import { IdempotencyKey } from './persistence/entities/idempotency-key.entity';
 import { IdentityModule } from './identity/identity.module';
+import { PspModule } from './psp-callback-stub/psp.module';
 
 @Module({
   imports: [
@@ -24,6 +25,7 @@ import { IdentityModule } from './identity/identity.module';
       }),
     }),
     IdentityModule,
+    PspModule,
   ],
 })
 export class AppModule {}

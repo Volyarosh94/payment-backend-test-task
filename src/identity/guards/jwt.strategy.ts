@@ -15,7 +15,7 @@ export interface JwtPayload {
 export class JwtStrategy extends PassportStrategy(Strategy) {
   constructor(
     config: ConfigService,
-    private readonly repo: IdentityRepository,
+    private readonly identityRepository: IdentityRepository,
   ) {
     super({
       jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
@@ -26,13 +26,13 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
 
   async validate(req: Request, payload: JwtPayload) {
     if (!payload.sub || !payload.brandId) {
-      throw new UnauthorizedException();
+      throw new UnauthorizedException('Sub or brandId is required');
     }
 
     const token = ExtractJwt.fromAuthHeaderAsBearerToken()(req) ?? '';
     const tokenHash = crypto.createHash('sha256').update(token).digest('hex');
 
-    const session = await this.repo.findSession(
+    const session = await this.identityRepository.findSession(
       payload.sub,
       payload.brandId,
       tokenHash,

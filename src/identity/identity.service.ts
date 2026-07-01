@@ -9,16 +9,15 @@ import * as crypto from 'crypto';
 import { IdentityRepository } from './identity.repository';
 import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
-
 @Injectable()
 export class IdentityService {
   constructor(
-    private readonly repo: IdentityRepository,
+    private readonly identityRepository: IdentityRepository,
     private readonly jwt: JwtService,
   ) {}
 
   async register(dto: RegisterDto) {
-    const existing = await this.repo.findUserByEmailAndBrand(
+    const existing = await this.identityRepository.findUserByEmailAndBrand(
       dto.email,
       dto.brandId,
     );
@@ -27,7 +26,7 @@ export class IdentityService {
     }
 
     const passwordHash = await bcrypt.hash(dto.password, 10);
-    const user = await this.repo.createUser({
+    const user = await this.identityRepository.createUser({
       brandId: dto.brandId,
       email: dto.email,
       passwordHash,
@@ -37,7 +36,7 @@ export class IdentityService {
   }
 
   async login(dto: LoginDto) {
-    const user = await this.repo.findUserByEmailAndBrand(
+    const user = await this.identityRepository.findUserByEmailAndBrand(
       dto.email,
       dto.brandId,
     );
@@ -53,7 +52,7 @@ export class IdentityService {
     const token = this.jwt.sign({ sub: user.id, brandId: user.brandId });
     const tokenHash = crypto.createHash('sha256').update(token).digest('hex');
 
-    await this.repo.createSession({
+    await this.identityRepository.createSession({
       userId: user.id,
       brandId: user.brandId,
       tokenHash,
@@ -65,12 +64,12 @@ export class IdentityService {
 
   async logout(userId: string, brandId: string, token: string) {
     const tokenHash = crypto.createHash('sha256').update(token).digest('hex');
-    await this.repo.deleteSession(userId, brandId, tokenHash);
+    await this.identityRepository.deleteSession(userId, brandId, tokenHash);
     return { success: true };
   }
 
   async me(userId: string, brandId: string) {
-    const user = await this.repo.findUserById(userId, brandId);
+    const user = await this.identityRepository.findUserById(userId, brandId);
     if (!user) {
       throw new UnauthorizedException();
     }

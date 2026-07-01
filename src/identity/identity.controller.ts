@@ -5,30 +5,34 @@ import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
 import { JwtAuthGuard } from './guards/jwt-auth.guard';
 
-@Controller('identity')
+@Controller()
 export class IdentityController {
-  constructor(private readonly service: IdentityService) {}
+  constructor(private readonly identityService: IdentityService) {}
 
-  @Post('register')
+  @Post('auth/register')
   register(@Body() dto: RegisterDto) {
-    return this.service.register(dto);
+    return this.identityService.register(dto);
   }
 
-  @Post('login')
+  @Post('auth/login')
   login(@Body() dto: LoginDto) {
-    return this.service.login(dto);
+    return this.identityService.login(dto);
   }
 
-  @Post('logout')
+  @Post('auth/logout')
   @UseGuards(JwtAuthGuard)
   logout(@Req() req: Request & { user: { userId: string; brandId: string } }) {
     const token = req.headers.authorization?.split(' ')[1] ?? '';
-    return this.service.logout(req.user.userId, req.user.brandId, token);
+    return this.identityService.logout(
+      req.user.userId,
+      req.user.brandId,
+      token,
+    );
   }
 
-  @Get('me')
+  @Get('profile/me')
   @UseGuards(JwtAuthGuard)
   me(@Req() req: Request & { user: { userId: string; brandId: string } }) {
-    return this.service.me(req.user.userId, req.user.brandId);
+    return this.identityService.me(req.user.userId, req.user.brandId);
   }
 }
